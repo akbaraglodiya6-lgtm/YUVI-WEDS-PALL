@@ -116,6 +116,18 @@ function App() {
     catch { window.prompt('Copy personalized invitation link', personalizedUrl); }
   };
 
+  const startMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      await audio.play();
+      setMusicOn(true);
+      setMusicError('');
+    } catch {
+      setMusicError('Music could not be played. Please try again.');
+    }
+  };
+
   const toggleMusic = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -123,15 +135,8 @@ function App() {
       audio.pause();
       setMusicOn(false);
       setMusicError('');
-      return;
-    }
-
-    try {
-      await audio.play();
-      setMusicOn(true);
-      setMusicError('');
-    } catch {
-      setMusicError('Music could not be played. Please try again.');
+    } else {
+      await startMusic();
     }
   };
 
@@ -148,7 +153,7 @@ function App() {
       </div>
       <div className="gate-topline">A ROYAL WEDDING INVITATION</div>
       <div className="gate-copy"><span className="om">ॐ श्री गणेशाय नमः</span><h1><span className="animated-couple-name">Yuvrajsinh</span><i>Weds</i><span className="animated-couple-name">Pallavi</span></h1><p>You are cordially invited, <b className="animated-guest-name bracketed-text">{guestName}</b></p><div className="gate-rule">✦ ❧ ✦</div>
-        <button className="open-gate" onClick={() => { setOpened(true); }}> <span>OPEN INVITATION</span><b>✧</b></button>
+        <button className="open-gate" onClick={() => { setOpened(true); void startMusic(); }}> <span>OPEN INVITATION</span><b>✧</b></button>
       </div>
       <div className="gate-foot">SISODIYA FAMILY · 01 — 04 MARCH 2027</div>
     </div>}
