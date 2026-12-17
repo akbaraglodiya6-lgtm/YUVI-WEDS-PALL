@@ -16,6 +16,29 @@ const events = [
   { name: 'Grah Shanti', date: '04 March 2027', time: '9:00 PM', icon: 'ॐ', note: 'A sacred ceremony for auspicious beginnings' },
 ];
 
+function ChakraArtwork({ className }) {
+  return <svg className={className} viewBox="0 0 700 700" fill="none" aria-hidden="true">
+    <g stroke="currentColor" strokeWidth="1.5">
+      <circle cx="350" cy="350" r="52" />
+      <circle cx="350" cy="350" r="73" />
+      <circle cx="350" cy="350" r="104" />
+      <circle cx="350" cy="350" r="126" />
+      <circle cx="350" cy="350" r="255" />
+      <circle cx="350" cy="350" r="278" />
+      <circle cx="350" cy="350" r="296" />
+      {Array.from({ length: 24 }, (_, index) => <g key={index} transform={`rotate(${index * 15} 350 350)`}>
+        <path d="M350 73V124M350 126V255M350 278V296" />
+        <path d="M350 137L361 151L350 165L339 151Z" />
+        <circle cx="350" cy="115" r="3" fill="currentColor" />
+        <path d="M350 256C374 272 374 286 350 296C326 286 326 272 350 256Z" />
+      </g>)}
+      <path d="M350 298L365 335L402 350L365 365L350 402L335 365L298 350L335 335Z" />
+      <circle cx="350" cy="350" r="18" />
+      <circle cx="350" cy="350" r="5" fill="currentColor" />
+    </g>
+  </svg>;
+}
+
 function App() {
   const [guest, setGuest] = useState(initialGuest);
   const [opened, setOpened] = useState(false);
@@ -79,7 +102,14 @@ function App() {
     <main className={`site ${opened ? 'site-visible' : ''}`}>
       <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label="Toggle invitation music">{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button></header>
       <section className="cover section" id="home">
-        <div className="mandala">✺</div><p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
+        <div className="chakra-scene" aria-hidden="true">
+          <div className="chakra-main"><ChakraArtwork className="chakra-art" /></div>
+          <div className="chakra-small"><ChakraArtwork className="chakra-art" /></div>
+          <span className="chakra-glow" />
+          {Array.from({ length: 8 }, (_, index) => <span className={`gold-particle particle-${index + 1}`} key={index} />)}
+          {Array.from({ length: 5 }, (_, index) => <span className={`gold-star star-${index + 1}`} key={index}>✦</span>)}
+        </div>
+        <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
         <p className="intro">Two hearts, one beautiful journey</p><h2><span>Yuvrajsinh</span><em>Weds</em><span>Pallavi</span></h2>
         <div className="flourish">❧ ✦ ❧</div><p className="family-name">SISODIYA FAMILY</p>
         <p className="invite-text">We invite you to the wedding celebration of</p>
