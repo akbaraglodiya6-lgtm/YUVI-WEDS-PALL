@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import './style.css';
 
 const params = new URLSearchParams(window.location.search);
@@ -123,6 +124,7 @@ function App() {
     {isInviter && <aside className="inviter-panel"><div className="panel-heading"><span>PRIVATE INVITER TOOL</span><b>✦</b></div><label htmlFor="guest-name">CREATE PERSONALIZED GUEST LINK</label><input id="guest-name" value={guest === 'Dear Guest' ? '' : guest} onChange={e => setGuest(e.target.value || 'Dear Guest')} placeholder="Enter guest name" />
       <button onClick={copyInvite}>{copied ? '✓ LINK COPIED' : 'COPY PERSONALIZED INVITE LINK ↗'}</button><small>Only visible in inviter mode. Guest invitations show the guest name but never show this tool or the raw URL.</small>
     </aside>}
+    <SpeedInsights />
   </>;
 }
 
