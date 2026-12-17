@@ -60,6 +60,13 @@ function ChakraArtwork({ className }) {
   </svg>;
 }
 
+function PageDecorations({ theme, featured = false }) {
+  return <div className={`page-decorations page-decorations-${theme}${featured ? ' page-decorations-featured' : ''}`} aria-hidden="true">
+    {(theme === 'light' || featured) && <div className="page-chakra"><ChakraArtwork className="chakra-art" /></div>}
+    {Array.from({ length: 6 }, (_, index) => <span className={`page-star page-star-${index + 1}`} key={index}>✦</span>)}
+  </div>;
+}
+
 function App() {
   const [guest, setGuest] = useState(initialGuest);
   const [opened, setOpened] = useState(false);
@@ -130,6 +137,7 @@ function App() {
     <main className={`site ${opened ? 'site-visible' : ''}`}>
       <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label="Toggle invitation music">{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button></header>
       <section className="cover section" id="home">
+        <PageDecorations theme="red" featured />
         <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
         <p className="intro">Two hearts, one beautiful journey</p><h2><span>Yuvrajsinh</span><em>Weds</em><span>Pallavi</span></h2>
         <div className="flourish">❧ ✦ ❧</div><p className="family-name">SISODIYA FAMILY</p>
@@ -140,12 +148,12 @@ function App() {
         <a className="down-link" href="#welcome">DISCOVER THE CELEBRATION ↓</a>
       </section>
 
-      <section className="welcome section" id="welcome"><p className="eyebrow">A HEARTFELT WELCOME</p><h2>Dear {guestName},</h2><div className="welcome-ornament">❧</div>
+      <section className="welcome section" id="welcome"><PageDecorations theme="light" /><p className="eyebrow">A HEARTFELT WELCOME</p><h2>Dear {guestName},</h2><div className="welcome-ornament">❧</div>
         <p className="welcome-quote">May love bring two hearts together,<br/>may blessings light their path forever,<br/>and may your presence make this day brighter.</p>
         <h3>Yuvrajsinh <i>&</i> Pallavi</h3><p className="welcome-small">A new chapter begins, surrounded by the people we cherish.</p>
       </section>
 
-      <section className="couple section" id="couple"><p className="eyebrow">MADE FOR EACH OTHER</p><h2>The Bride <i>&</i> Groom</h2>
+      <section className="couple section" id="couple"><PageDecorations theme="red" /><p className="eyebrow">MADE FOR EACH OTHER</p><h2>The Bride <i>&</i> Groom</h2>
         <div className="animated-couple" role="img" aria-label="Animated illustration of a bride and groom">
           <svg viewBox="0 0 320 230" aria-hidden="true">
             <path className="couple-arch" d="M37 209V111a123 123 0 0 1 246 0v98" />
@@ -188,19 +196,19 @@ function App() {
         <p className="couple-quote">“A promise of forever, made beautiful by love and family.”</p>
       </section>
 
-      <section className="schedule section" id="events"><p className="eyebrow">CELEBRATE WITH US</p><h2>Wedding Festivities</h2><p className="section-sub">Four days filled with traditions, laughter and love.</p>
+      <section className="schedule section" id="events"><PageDecorations theme="light" /><p className="eyebrow">CELEBRATE WITH US</p><h2>Wedding Festivities</h2><p className="section-sub">Four days filled with traditions, laughter and love.</p>
         <div className="event-grid">{events.map((event, i) => <article className="event-card" key={event.name} style={{'--delay': `${i * 90}ms`}}><div className="event-icon">{event.icon}</div><div className="event-day">CELEBRATION 0{i+1}</div><h3>{event.name}</h3><p>{event.date}</p><strong>{event.time}</strong><small>{event.note}</small></article>)}</div>
         <div className="ceremony-time"><span>THE WEDDING CEREMONY</span><strong>3:00 PM</strong><i>✦</i><span>WED-LOCK MOMENT</span><strong>3:30 PM</strong><small>04 MARCH 2027</small></div>
       </section>
 
-      <section className="venue-section section" id="venue"><p className="eyebrow">THE CELEBRATION AWAITS</p><h2>Find Your Way to Us</h2><div className="countdown-card"><span>COUNTING DOWN TO OUR WEDDING</span><strong>{days}</strong><small>DAYS TO GO</small></div>
+      <section className="venue-section section" id="venue"><PageDecorations theme="red" /><p className="eyebrow">THE CELEBRATION AWAITS</p><h2>Find Your Way to Us</h2><div className="countdown-card"><span>COUNTING DOWN TO OUR WEDDING</span><strong>{days}</strong><small>DAYS TO GO</small></div>
         <div className="venue-card"><div className="venue-icon">⌖</div><p className="eyebrow">WEDDING VENUE</p><h3>Kumkum Party Plot</h3><p>O/P Bank of Maharashtra<br/>Near Palate Chokdi</p>
           <div className="map-wrap"><iframe title="Wedding venue map" src="https://maps.google.com/maps?q=Kumkum%20Party%20Plot%2C%20Near%20Palate%20Chokdi&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div>
           <a className="map-button" href={mapUrl} target="_blank" rel="noreferrer">OPEN LOCATION IN GOOGLE MAPS ↗</a>
         </div>
       </section>
 
-      <section className="contact section" id="contact"><p className="eyebrow">WE ARE HERE TO HELP</p><h2>With Love, Always</h2><p className="contact-couple">Yuvrajsinh <i>&</i> Pallavi</p>
+      <section className="contact section" id="contact"><PageDecorations theme="light" /><p className="eyebrow">WE ARE HERE TO HELP</p><h2>With Love, Always</h2><p className="contact-couple">Yuvrajsinh <i>&</i> Pallavi</p>
         <div className="contact-grid"><article><h3>Yuvrajbhai Damor</h3><p>For any assistance</p><strong>1234567890</strong><div><a href="tel:1234567890">☎ CALL</a><a href="https://wa.me/1234567890" target="_blank" rel="noreferrer">◉ WHATSAPP</a></div></article><article><h3>Bharatbhai Katara</h3><p>For any assistance</p><strong>9876543210</strong><div><a href="tel:9876543210">☎ CALL</a><a href="https://wa.me/9876543210" target="_blank" rel="noreferrer">◉ WHATSAPP</a></div></article></div>
         <div className="blessings"><span>WARM REGARDS & BLESSINGS</span><h3>Sisodiya Family</h3><p>Revaben Keshbhai Damor<br/>& Keshabhai Nathabhai Damor</p><div>❧ ✦ ❧</div><small>YOUR PRESENCE IS OUR GREATEST GIFT</small></div>
       </section>
