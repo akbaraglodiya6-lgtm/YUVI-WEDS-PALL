@@ -59,3 +59,33 @@
 @media(prefers-reduced-motion:reduce){
   .page-chakra .chakra-art,.page-star{animation:none}
 }
+.page-decorations-red:not(.page-decorations-featured) .page-chakra{width:clamp(105px,18vw,150px);left:2%;bottom:8%}
+.page-decorations-red:not(.page-decorations-featured) .page-chakra .chakra-art{opacity:.17}
+.section.scroll-reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.section.scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
+.animated-couple-name,.animated-guest-name{display:inline-block;animation:nameFloat 4s ease-in-out infinite}
+.animated-couple-name{animation-delay:-1.3s}
+.animated-guest-name{animation-delay:-.4s}
+.bracketed-text:before,.bracketed-text:after{display:inline-block;color:var(--gold);font:inherit;animation:bracketPulse 3.5s ease-in-out infinite}
+.bracketed-text:before{content:'(';margin-right:.12em}
+.bracketed-text:after{content:')';margin-left:.12em;animation-delay:-1.75s}
+.decorative-frame{outline:1px solid #d5b36f35;outline-offset:3px;animation:frameBorderGlow 4.5s ease-in-out infinite}
+.person-card.decorative-frame{animation:floatCard 5s ease-in-out infinite,frameBorderGlow 4.5s ease-in-out infinite}
+.event-card.decorative-frame{animation:eventIn .7s both,frameBorderGlow 4.5s ease-in-out infinite;animation-delay:var(--delay),var(--delay)}
+@keyframes nameFloat{0%,100%{transform:translateY(0);text-shadow:0 0 0 #f1d58e00}50%{transform:translateY(-3px);text-shadow:0 0 12px #f1d58e55}}
+@keyframes bracketPulse{0%,100%{opacity:.55;transform:scaleY(.9)}50%{opacity:1;transform:scaleY(1.12)}}
+@keyframes frameBorderGlow{0%,100%{outline-color:#d5b36f35}50%{outline-color:#f0d48a}}
+@media(max-width:520px){
+  .page-decorations-red:not(.page-decorations-featured) .page-chakra{width:clamp(90px,22vw,125px);left:0;bottom:5%}
+}
+@media(prefers-reduced-motion:reduce){
+  .section.scroll-reveal{opacity:1;transform:none;transition:none}
+  .animated-couple-name,.animated-guest-name,.bracketed-text:before,.bracketed-text:after,.decorative-frame{animation:none}
+}
+.animated-couple{border-radius:0}
+.portrait,.portrait:before,.portrait:after{border-radius:50%}
+.person-card{border-radius:24px}
+.event-card,.ceremony-time{border-radius:18px}
+.festivities-title{display:inline-block;animation:festivitiesFloat 4.5s ease-in-out infinite}
+@keyframes festivitiesFloat{0%,100%{transform:translateY(0);text-shadow:0 0 0 #b88d4a00}50%{transform:translateY(-5px);text-shadow:0 5px 16px #b88d4a55}}
+@media(prefers-reduced-motion:reduce){.festivities-title{animation:none}}

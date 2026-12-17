@@ -62,7 +62,7 @@ function ChakraArtwork({ className }) {
 
 function PageDecorations({ theme, featured = false }) {
   return <div className={`page-decorations page-decorations-${theme}${featured ? ' page-decorations-featured' : ''}`} aria-hidden="true">
-    {(theme === 'light' || featured) && <div className="page-chakra"><ChakraArtwork className="chakra-art" /></div>}
+    <div className="page-chakra"><ChakraArtwork className="chakra-art" /></div>
     {Array.from({ length: 6 }, (_, index) => <span className={`page-star page-star-${index + 1}`} key={index}>✦</span>)}
   </div>;
 }
@@ -80,6 +80,26 @@ function App() {
     const update = () => setDays(Math.max(0, Math.ceil((WEDDING_DATE.getTime() - Date.now()) / 86400000)));
     update(); const timer = setInterval(update, 60000); return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!opened) return;
+    const sections = document.querySelectorAll('.site .section');
+    sections.forEach(section => section.classList.add('scroll-reveal'));
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach(section => section.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, [opened]);
 
 
 
@@ -108,11 +128,33 @@ function App() {
         voiceGain.gain.value = index === 3 ? 0.12 : 0.22;
         osc.connect(voiceGain); voiceGain.connect(master); osc.start(); return osc;
       });
+      const melody = ctx.createOscillator(), melodyGain = ctx.createGain();
+      melody.type = 'sine'; melody.frequency.value = 523.25; melodyGain.gain.value = 0.0001;
+      melody.connect(melodyGain); melodyGain.connect(master); melody.start();
       ctx._royalVoices = voices; ctx._royalMaster = master;
+      ctx._royalMelody = { oscillator: melody, gain: melodyGain, step: 0, timer: null };
     }
     const next = !musicOn;
     ctx._royalMaster.gain.cancelScheduledValues(ctx.currentTime);
     ctx._royalMaster.gain.setTargetAtTime(next ? 0.035 : 0.0001, ctx.currentTime, 0.6);
+    if (next) {
+      const melodyNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392];
+      const playNextNote = () => {
+        const melody = ctx._royalMelody;
+        const now = ctx.currentTime;
+        melody.oscillator.frequency.setTargetAtTime(melodyNotes[melody.step], now, 0.04);
+        melody.gain.gain.cancelScheduledValues(now);
+        melody.gain.gain.setValueAtTime(Math.max(melody.gain.gain.value, 0.0001), now);
+        melody.gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+        melody.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+        melody.step = (melody.step + 1) % melodyNotes.length;
+      };
+      playNextNote();
+      ctx._royalMelody.timer = setInterval(playNextNote, 520);
+    } else {
+      clearInterval(ctx._royalMelody.timer);
+      ctx._royalMelody.timer = null;
+    }
     setMusicOn(next);
   };
 
@@ -128,8 +170,8 @@ function App() {
         {Array.from({ length: 5 }, (_, index) => <span className={`gold-star star-${index + 1}`} key={index}>✦</span>)}
       </div>
       <div className="gate-topline">A ROYAL WEDDING INVITATION</div>
-      <div className="gate-copy"><span className="om">ॐ श्री गणेशाय नमः</span><h1><span>Yuvrajsinh</span><i>Weds</i><span>Pallavi</span></h1><p>You are cordially invited, <b>{guestName}</b></p><div className="gate-rule">✦ ❧ ✦</div>
-        <button className="open-gate" onClick={() => { setOpened(true); }}> <span>OPEN INVITATION</span><b>✧</b></button>
+      <div className="gate-copy"><span className="om">ॐ श्री गणेशाय नमः</span><h1><span className="animated-couple-name">Yuvrajsinh</span><i>Weds</i><span className="animated-couple-name">Pallavi</span></h1><p>You are cordially invited, <b className="animated-guest-name bracketed-text">{guestName}</b></p><div className="gate-rule">✦ ❧ ✦</div>
+        <button className="open-gate" onClick={() => { setOpened(true); if (!musicOn) void toggleMusic(); }}> <span>OPEN INVITATION</span><b>✧</b></button>
       </div>
       <div className="gate-foot">SISODIYA FAMILY · 01 — 04 MARCH 2027</div>
     </div>}
@@ -139,18 +181,18 @@ function App() {
       <section className="cover section" id="home">
         <PageDecorations theme="red" featured />
         <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
-        <p className="intro">Two hearts, one beautiful journey</p><h2><span>Yuvrajsinh</span><em>Weds</em><span>Pallavi</span></h2>
+        <p className="intro">Two hearts, one beautiful journey</p><h2><span className="animated-couple-name">Yuvrajsinh</span><em>Weds</em><span className="animated-couple-name">Pallavi</span></h2>
         <div className="flourish">❧ ✦ ❧</div><p className="family-name">SISODIYA FAMILY</p>
         <p className="invite-text">We invite you to the wedding celebration of</p>
         <p className="quote">“Two souls, one destiny, and a lifetime of love written together.”</p>
-        <div className="date-ribbon"><small>WEDDING CELEBRATIONS</small><strong>01 — 04 MARCH 2027</strong><small>YOUR PRESENCE WILL MAKE OUR JOY COMPLETE</small></div>
-        <div className="guest-name-frame"><small>WITH LOVE, A SPECIAL INVITATION FOR</small><strong>{guestName}</strong></div>
+        <div className="date-ribbon decorative-frame"><small>WEDDING CELEBRATIONS</small><strong>01 — 04 MARCH 2027</strong><small>YOUR PRESENCE WILL MAKE OUR JOY COMPLETE</small></div>
+        <div className="guest-name-frame decorative-frame"><small>WITH LOVE, A SPECIAL INVITATION FOR</small><strong className="animated-guest-name bracketed-text">{guestName}</strong></div>
         <a className="down-link" href="#welcome">DISCOVER THE CELEBRATION ↓</a>
       </section>
 
-      <section className="welcome section" id="welcome"><PageDecorations theme="light" /><p className="eyebrow">A HEARTFELT WELCOME</p><h2>Dear {guestName},</h2><div className="welcome-ornament">❧</div>
+      <section className="welcome section" id="welcome"><PageDecorations theme="light" /><p className="eyebrow">A HEARTFELT WELCOME</p><h2>Dear <span className="animated-guest-name bracketed-text">{guestName}</span>,</h2><div className="welcome-ornament">❧</div>
         <p className="welcome-quote">May love bring two hearts together,<br/>may blessings light their path forever,<br/>and may your presence make this day brighter.</p>
-        <h3>Yuvrajsinh <i>&</i> Pallavi</h3><p className="welcome-small">A new chapter begins, surrounded by the people we cherish.</p>
+        <h3><span className="animated-couple-name">Yuvrajsinh</span> <i>&</i> <span className="animated-couple-name">Pallavi</span></h3><p className="welcome-small">A new chapter begins, surrounded by the people we cherish.</p>
       </section>
 
       <section className="couple section" id="couple"><PageDecorations theme="red" /><p className="eyebrow">MADE FOR EACH OTHER</p><h2>The Bride <i>&</i> Groom</h2>
@@ -190,27 +232,27 @@ function App() {
             </g>
           </svg>
         </div>
-        <div className="person-card groom"><div className="portrait portrait-groom"><img src="/groom-photo.webp" alt="Yuvrajsinh Damor" /><small>THE GROOM</small></div><h3>Yuvrajsinh Damor</h3><p><b>Mother</b> · Revaben Keshbhai Damor</p><p><b>Father</b> · Keshabhai Nathabhai Damor</p></div>
+        <div className="person-card groom decorative-frame"><div className="portrait portrait-groom decorative-frame"><img src="/groom-photo.webp" alt="Yuvrajsinh Damor" /><small>THE GROOM</small></div><h3><span className="animated-couple-name">Yuvrajsinh Damor</span></h3><p><b>Mother</b> · Revaben Keshbhai Damor</p><p><b>Father</b> · Keshabhai Nathabhai Damor</p></div>
         <div className="weds-divider"><span>WEDS</span><b>∞</b></div>
-        <div className="person-card bride"><div className="portrait portrait-bride"><img src="/bride-photo.webp" alt="Pallavi" /><small>THE BRIDE</small></div><h3>Pallavi</h3><p><b>Mother</b> · Geetaben Kanubhai Pagi</p><p><b>Father</b> · Kanubhai Pagi</p></div>
+        <div className="person-card bride decorative-frame"><div className="portrait portrait-bride decorative-frame"><img src="/bride-photo.webp" alt="Pallavi" /><small>THE BRIDE</small></div><h3><span className="animated-couple-name">Pallavi</span></h3><p><b>Mother</b> · Geetaben Kanubhai Pagi</p><p><b>Father</b> · Kanubhai Pagi</p></div>
         <p className="couple-quote">“A promise of forever, made beautiful by love and family.”</p>
       </section>
 
-      <section className="schedule section" id="events"><PageDecorations theme="light" /><p className="eyebrow">CELEBRATE WITH US</p><h2>Wedding Festivities</h2><p className="section-sub">Four days filled with traditions, laughter and love.</p>
-        <div className="event-grid">{events.map((event, i) => <article className="event-card" key={event.name} style={{'--delay': `${i * 90}ms`}}><div className="event-icon">{event.icon}</div><div className="event-day">CELEBRATION 0{i+1}</div><h3>{event.name}</h3><p>{event.date}</p><strong>{event.time}</strong><small>{event.note}</small></article>)}</div>
-        <div className="ceremony-time"><span>THE WEDDING CEREMONY</span><strong>3:00 PM</strong><i>✦</i><span>WED-LOCK MOMENT</span><strong>3:30 PM</strong><small>04 MARCH 2027</small></div>
+      <section className="schedule section" id="events"><PageDecorations theme="light" /><p className="eyebrow">CELEBRATE WITH US</p><h2 className="festivities-title">Wedding Festivities</h2><p className="section-sub">Four days filled with traditions, laughter and love.</p>
+        <div className="event-grid">{events.map((event, i) => <article className="event-card decorative-frame" key={event.name} style={{'--delay': `${i * 90}ms`}}><div className="event-icon">{event.icon}</div><div className="event-day">CELEBRATION 0{i+1}</div><h3>{event.name}</h3><p>{event.date}</p><strong>{event.time}</strong><small>{event.note}</small></article>)}</div>
+        <div className="ceremony-time decorative-frame"><span>THE WEDDING CEREMONY</span><strong>3:00 PM</strong><i>✦</i><span>WED-LOCK MOMENT</span><strong>3:30 PM</strong><small>04 MARCH 2027</small></div>
       </section>
 
-      <section className="venue-section section" id="venue"><PageDecorations theme="red" /><p className="eyebrow">THE CELEBRATION AWAITS</p><h2>Find Your Way to Us</h2><div className="countdown-card"><span>COUNTING DOWN TO OUR WEDDING</span><strong>{days}</strong><small>DAYS TO GO</small></div>
-        <div className="venue-card"><div className="venue-icon">⌖</div><p className="eyebrow">WEDDING VENUE</p><h3>Kumkum Party Plot</h3><p>O/P Bank of Maharashtra<br/>Near Palate Chokdi</p>
-          <div className="map-wrap"><iframe title="Wedding venue map" src="https://maps.google.com/maps?q=Kumkum%20Party%20Plot%2C%20Near%20Palate%20Chokdi&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div>
+      <section className="venue-section section" id="venue"><PageDecorations theme="red" /><p className="eyebrow">THE CELEBRATION AWAITS</p><h2>Find Your Way to Us</h2><div className="countdown-card decorative-frame"><span>COUNTING DOWN TO OUR WEDDING</span><strong>{days}</strong><small>DAYS TO GO</small></div>
+        <div className="venue-card decorative-frame"><div className="venue-icon">⌖</div><p className="eyebrow">WEDDING VENUE</p><h3>Kumkum Party Plot</h3><p>O/P Bank of Maharashtra<br/>Near Palate Chokdi</p>
+          <div className="map-wrap decorative-frame"><iframe title="Wedding venue map" src="https://maps.google.com/maps?q=Kumkum%20Party%20Plot%2C%20Near%20Palate%20Chokdi&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div>
           <a className="map-button" href={mapUrl} target="_blank" rel="noreferrer">OPEN LOCATION IN GOOGLE MAPS ↗</a>
         </div>
       </section>
 
-      <section className="contact section" id="contact"><PageDecorations theme="light" /><p className="eyebrow">WE ARE HERE TO HELP</p><h2>With Love, Always</h2><p className="contact-couple">Yuvrajsinh <i>&</i> Pallavi</p>
-        <div className="contact-grid"><article><h3>Yuvrajbhai Damor</h3><p>For any assistance</p><strong>1234567890</strong><div><a href="tel:1234567890">☎ CALL</a><a href="https://wa.me/1234567890" target="_blank" rel="noreferrer">◉ WHATSAPP</a></div></article><article><h3>Bharatbhai Katara</h3><p>For any assistance</p><strong>9876543210</strong><div><a href="tel:9876543210">☎ CALL</a><a href="https://wa.me/9876543210" target="_blank" rel="noreferrer">◉ WHATSAPP</a></div></article></div>
-        <div className="blessings"><span>WARM REGARDS & BLESSINGS</span><h3>Sisodiya Family</h3><p>Revaben Keshbhai Damor<br/>& Keshabhai Nathabhai Damor</p><div>❧ ✦ ❧</div><small>YOUR PRESENCE IS OUR GREATEST GIFT</small></div>
+      <section className="contact section" id="contact"><PageDecorations theme="light" /><p className="eyebrow">WE ARE HERE TO HELP</p><h2>With Love, Always</h2><p className="contact-couple"><span className="animated-couple-name">Yuvrajsinh</span> <i>&</i> <span className="animated-couple-name">Pallavi</span></p>
+        <div className="contact-grid"><article className="decorative-frame"><h3>Yuvrajbhai Damor</h3><p>For any assistance</p><strong>1234567890</strong><div><a href="tel:1234567890">☎ CALL</a><a href="https://wa.me/1234567890" target="_blank" rel="noreferrer">◉ WHATSAPP</a></div></article><article className="decorative-frame"><h3>Bharatbhai Katara</h3><p>For any assistance</p><strong>9876543210</strong><div><a href="tel:9876543210">☎ CALL</a><a href="https://wa.me/9876543210" target="_blank" rel="noreferrer">◉ WHATSAPP</a></div></article></div>
+        <div className="blessings decorative-frame"><span>WARM REGARDS & BLESSINGS</span><h3>Sisodiya Family</h3><p>Revaben Keshbhai Damor<br/>& Keshabhai Nathabhai Damor</p><div>❧ ✦ ❧</div><small>YOUR PRESENCE IS OUR GREATEST GIFT</small></div>
       </section>
       <footer>MADE WITH LOVE <b>♥</b> YUVRAJSINH & PALLAVI · 2027</footer>
     </main>
