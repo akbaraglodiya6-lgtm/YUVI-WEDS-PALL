@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
@@ -17,24 +17,45 @@ const events = [
 ];
 
 function ChakraArtwork({ className }) {
+  const gradientId = useId().replace(/:/g, '');
+
   return <svg className={className} viewBox="0 0 700 700" fill="none" aria-hidden="true">
-    <g stroke="currentColor" strokeWidth="1.5">
-      <circle cx="350" cy="350" r="52" />
-      <circle cx="350" cy="350" r="73" />
+    <defs>
+      <linearGradient id={`${gradientId}-gold`} x1="120" y1="110" x2="590" y2="590" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#fff2b0" />
+        <stop offset=".22" stopColor="#d4af37" />
+        <stop offset=".48" stopColor="#fff0a0" />
+        <stop offset=".72" stopColor="#a86e12" />
+        <stop offset="1" stopColor="#f8d76a" />
+      </linearGradient>
+      <radialGradient id={`${gradientId}-center`}>
+        <stop stopColor="#fff5c3" />
+        <stop offset=".42" stopColor="#d4af37" />
+        <stop offset="1" stopColor="#8e5710" />
+      </radialGradient>
+    </defs>
+    <g stroke={`url(#${gradientId}-gold)`} strokeWidth="2" strokeLinejoin="round">
+      <circle cx="350" cy="350" r="52" strokeWidth="5" />
+      <circle cx="350" cy="350" r="73" strokeWidth="2.5" />
       <circle cx="350" cy="350" r="104" />
-      <circle cx="350" cy="350" r="126" />
-      <circle cx="350" cy="350" r="255" />
+      <circle cx="350" cy="350" r="126" strokeWidth="3" />
+      <circle cx="350" cy="350" r="255" strokeWidth="3" />
       <circle cx="350" cy="350" r="278" />
-      <circle cx="350" cy="350" r="296" />
+      <circle cx="350" cy="350" r="296" strokeWidth="4" />
+      <circle cx="350" cy="350" r="316" strokeWidth="1.5" />
       {Array.from({ length: 24 }, (_, index) => <g key={index} transform={`rotate(${index * 15} 350 350)`}>
-        <path d="M350 73V124M350 126V255M350 278V296" />
-        <path d="M350 137L361 151L350 165L339 151Z" />
-        <circle cx="350" cy="115" r="3" fill="currentColor" />
-        <path d="M350 256C374 272 374 286 350 296C326 286 326 272 350 256Z" />
+        <path d="M350 36L362 72L350 106L338 72Z" fill={`url(#${gradientId}-gold)`} strokeWidth="2" />
+        <path d="M350 108V255M350 278V296M350 126L358 143M350 126L342 143" strokeWidth="1.5" />
+        <path d="M350 137L361 151L350 165L339 151Z" fill={`url(#${gradientId}-gold)`} strokeWidth="1.5" />
+        <circle cx="350" cy="115" r="3.5" fill="#fff0a0" strokeWidth="1" />
+        <path d="M350 256C374 272 374 286 350 296C326 286 326 272 350 256Z" fill={`url(#${gradientId}-gold)`} fillOpacity=".55" />
+        <circle cx="350" cy="267" r="2.5" fill="#fff2b0" stroke="none" />
       </g>)}
-      <path d="M350 298L365 335L402 350L365 365L350 402L335 365L298 350L335 335Z" />
-      <circle cx="350" cy="350" r="18" />
-      <circle cx="350" cy="350" r="5" fill="currentColor" />
+      {Array.from({ length: 48 }, (_, index) => <circle key={`bead-${index}`} cx="350" cy="287" r="2" fill="#fff0a0" stroke="none" transform={`rotate(${index * 7.5} 350 350)`} />)}
+      <path d="M350 298L365 335L402 350L365 365L350 402L335 365L298 350L335 335Z" fill={`url(#${gradientId}-gold)`} strokeWidth="2.5" />
+      <circle cx="350" cy="350" r="25" fill={`url(#${gradientId}-center)`} strokeWidth="3" />
+      <circle cx="350" cy="350" r="16" stroke="#fff2b0" strokeWidth="1.5" />
+      <circle cx="350" cy="350" r="6" fill="#fff4bd" stroke="none" />
     </g>
   </svg>;
 }
@@ -92,6 +113,13 @@ function App() {
     {!opened && <div className="gate-screen">
       <div className="gate-photo" />
       <div className="gate-shade" />
+      <div className="chakra-scene" aria-hidden="true">
+        <div className="chakra-main"><ChakraArtwork className="chakra-art" /></div>
+        <div className="chakra-small"><ChakraArtwork className="chakra-art" /></div>
+        <span className="chakra-glow" />
+        {Array.from({ length: 8 }, (_, index) => <span className={`gold-particle particle-${index + 1}`} key={index} />)}
+        {Array.from({ length: 5 }, (_, index) => <span className={`gold-star star-${index + 1}`} key={index}>✦</span>)}
+      </div>
       <div className="gate-topline">A ROYAL WEDDING INVITATION</div>
       <div className="gate-copy"><span className="om">ॐ श्री गणेशाय नमः</span><h1><span>Yuvrajsinh</span><i>Weds</i><span>Pallavi</span></h1><p>You are cordially invited, <b>{guestName}</b></p><div className="gate-rule">✦ ❧ ✦</div>
         <button className="open-gate" onClick={() => { setOpened(true); }}> <span>OPEN INVITATION</span><b>✧</b></button>
@@ -102,13 +130,6 @@ function App() {
     <main className={`site ${opened ? 'site-visible' : ''}`}>
       <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label="Toggle invitation music">{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button></header>
       <section className="cover section" id="home">
-        <div className="chakra-scene" aria-hidden="true">
-          <div className="chakra-main"><ChakraArtwork className="chakra-art" /></div>
-          <div className="chakra-small"><ChakraArtwork className="chakra-art" /></div>
-          <span className="chakra-glow" />
-          {Array.from({ length: 8 }, (_, index) => <span className={`gold-particle particle-${index + 1}`} key={index} />)}
-          {Array.from({ length: 5 }, (_, index) => <span className={`gold-star star-${index + 1}`} key={index}>✦</span>)}
-        </div>
         <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
         <p className="intro">Two hearts, one beautiful journey</p><h2><span>Yuvrajsinh</span><em>Weds</em><span>Pallavi</span></h2>
         <div className="flourish">❧ ✦ ❧</div><p className="family-name">SISODIYA FAMILY</p>
