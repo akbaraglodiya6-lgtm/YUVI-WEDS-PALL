@@ -115,45 +115,42 @@ function App() {
     catch { window.prompt('Copy personalized invitation link', personalizedUrl); }
   };
 
-  // Original soft ambient welcome music synthesized locally in the browser.
+  // Play a single gentle, original wedding melody with no backing chords.
   const toggleMusic = async () => {
     const ctx = audioRef.current || new (window.AudioContext || window.webkitAudioContext)();
     audioRef.current = ctx;
     await ctx.resume();
-    if (!ctx._royalVoices) {
-      const master = ctx.createGain(); master.gain.value = 0.0001; master.connect(ctx.destination);
-      const voices = [261.63, 329.63, 392, 523.25].map((frequency, index) => {
-        const osc = ctx.createOscillator(), voiceGain = ctx.createGain();
-        osc.type = index === 3 ? 'triangle' : 'sine'; osc.frequency.value = frequency;
-        voiceGain.gain.value = index === 3 ? 0.12 : 0.22;
-        osc.connect(voiceGain); voiceGain.connect(master); osc.start(); return osc;
-      });
-      const melody = ctx.createOscillator(), melodyGain = ctx.createGain();
-      melody.type = 'sine'; melody.frequency.value = 523.25; melodyGain.gain.value = 0.0001;
-      melody.connect(melodyGain); melodyGain.connect(master); melody.start();
-      ctx._royalVoices = voices; ctx._royalMaster = master;
-      ctx._royalMelody = { oscillator: melody, gain: melodyGain, step: 0, timer: null };
+    if (!ctx._royalMelody) {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = 'sine';
+      gain.gain.value = 0.0001;
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start();
+      ctx._royalMelody = { oscillator, gain, step: 0, timer: null };
     }
     const next = !musicOn;
-    ctx._royalMaster.gain.cancelScheduledValues(ctx.currentTime);
-    ctx._royalMaster.gain.setTargetAtTime(next ? 0.035 : 0.0001, ctx.currentTime, 0.6);
+    const melody = ctx._royalMelody;
     if (next) {
-      const melodyNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392];
+      const melodyNotes = [392, 523.25, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440, 392, 440, 523.25, 392, 523.25];
       const playNextNote = () => {
-        const melody = ctx._royalMelody;
         const now = ctx.currentTime;
-        melody.oscillator.frequency.setTargetAtTime(melodyNotes[melody.step], now, 0.04);
+        const frequency = melodyNotes[melody.step];
+        melody.oscillator.frequency.setTargetAtTime(frequency, now, 0.08);
         melody.gain.gain.cancelScheduledValues(now);
         melody.gain.gain.setValueAtTime(Math.max(melody.gain.gain.value, 0.0001), now);
-        melody.gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
-        melody.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+        melody.gain.gain.exponentialRampToValueAtTime(0.08, now + 0.12);
+        melody.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
         melody.step = (melody.step + 1) % melodyNotes.length;
       };
       playNextNote();
-      ctx._royalMelody.timer = setInterval(playNextNote, 520);
+      melody.timer = setInterval(playNextNote, 680);
     } else {
-      clearInterval(ctx._royalMelody.timer);
-      ctx._royalMelody.timer = null;
+      clearInterval(melody.timer);
+      melody.timer = null;
+      melody.gain.gain.cancelScheduledValues(ctx.currentTime);
+      melody.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2);
     }
     setMusicOn(next);
   };
