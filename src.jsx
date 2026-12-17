@@ -16,6 +16,29 @@ const events = [
   { name: 'Grah Shanti', date: '04 March 2027', time: '9:00 PM', icon: 'ॐ', note: 'A sacred ceremony for auspicious beginnings' },
 ];
 
+function ChakraArtwork({ className }) {
+  return <svg className={className} viewBox="0 0 700 700" fill="none" aria-hidden="true">
+    <g stroke="currentColor" strokeWidth="1.5">
+      <circle cx="350" cy="350" r="52" />
+      <circle cx="350" cy="350" r="73" />
+      <circle cx="350" cy="350" r="104" />
+      <circle cx="350" cy="350" r="126" />
+      <circle cx="350" cy="350" r="255" />
+      <circle cx="350" cy="350" r="278" />
+      <circle cx="350" cy="350" r="296" />
+      {Array.from({ length: 24 }, (_, index) => <g key={index} transform={`rotate(${index * 15} 350 350)`}>
+        <path d="M350 73V124M350 126V255M350 278V296" />
+        <path d="M350 137L361 151L350 165L339 151Z" />
+        <circle cx="350" cy="115" r="3" fill="currentColor" />
+        <path d="M350 256C374 272 374 286 350 296C326 286 326 272 350 256Z" />
+      </g>)}
+      <path d="M350 298L365 335L402 350L365 365L350 402L335 365L298 350L335 335Z" />
+      <circle cx="350" cy="350" r="18" />
+      <circle cx="350" cy="350" r="5" fill="currentColor" />
+    </g>
+  </svg>;
+}
+
 function App() {
   const [guest, setGuest] = useState(initialGuest);
   const [opened, setOpened] = useState(false);
@@ -79,7 +102,14 @@ function App() {
     <main className={`site ${opened ? 'site-visible' : ''}`}>
       <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label="Toggle invitation music">{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button></header>
       <section className="cover section" id="home">
-        <div className="mandala">✺</div><p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
+        <div className="chakra-scene" aria-hidden="true">
+          <div className="chakra-main"><ChakraArtwork className="chakra-art" /></div>
+          <div className="chakra-small"><ChakraArtwork className="chakra-art" /></div>
+          <span className="chakra-glow" />
+          {Array.from({ length: 8 }, (_, index) => <span className={`gold-particle particle-${index + 1}`} key={index} />)}
+          {Array.from({ length: 5 }, (_, index) => <span className={`gold-star star-${index + 1}`} key={index}>✦</span>)}
+        </div>
+        <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
         <p className="intro">Two hearts, one beautiful journey</p><h2><span>Yuvrajsinh</span><em>Weds</em><span>Pallavi</span></h2>
         <div className="flourish">❧ ✦ ❧</div><p className="family-name">SISODIYA FAMILY</p>
         <p className="invite-text">We invite you to the wedding celebration of</p>
@@ -94,7 +124,43 @@ function App() {
         <h3>Yuvrajsinh <i>&</i> Pallavi</h3><p className="welcome-small">A new chapter begins, surrounded by the people we cherish.</p>
       </section>
 
-      <section className="couple section" id="couple"><p className="eyebrow">MADE FOR EACH OTHER</p><h2>The Bride <i>&</i> Groom</h2><img className="animated-couple" src="/couple-animation.gif" alt="Animated wedding couple illustration" />
+      <section className="couple section" id="couple"><p className="eyebrow">MADE FOR EACH OTHER</p><h2>The Bride <i>&</i> Groom</h2>
+        <div className="animated-couple" role="img" aria-label="Animated illustration of a bride and groom">
+          <svg viewBox="0 0 320 230" aria-hidden="true">
+            <path className="couple-arch" d="M37 209V111a123 123 0 0 1 246 0v98" />
+            <path className="couple-arch-inner" d="M52 209V113a108 108 0 0 1 216 0v96" />
+            <path className="couple-ground" d="M62 205h196" />
+            <g className="couple-sway">
+              <g className="groom-illustration">
+                <path d="M101 103c0-19 12-32 29-32s29 13 29 32v13h-58z" fill="#351018" />
+                <circle cx="130" cy="99" r="20" fill="#d99c77" />
+                <path d="M111 94c2-17 11-25 23-25 12 0 21 9 23 24-9-3-15-9-18-15-7 8-16 13-28 16" fill="#351018" />
+                <path d="M99 201c3-42 12-67 31-67s29 25 32 67z" fill="#781f32" />
+                <path d="M127 136l9 0 12 65h-29z" fill="#e1bd70" />
+                <path d="M130 138v43" stroke="#f4e1b5" strokeWidth="2" />
+                <path d="M107 154l-13 33M155 154l18 27" stroke="#d99c77" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="173" cy="182" r="5" fill="#d99c77" />
+              </g>
+              <g className="bride-illustration">
+                <path d="M176 101c0-20 13-34 31-34s31 14 31 34v19h-62z" fill="#39101b" />
+                <circle cx="207" cy="98" r="19" fill="#e5b28a" />
+                <path d="M188 94c1-18 10-28 22-28 13 0 22 11 22 27-9-4-16-11-19-17-5 9-14 15-25 18" fill="#39101b" />
+                <path d="M183 115c-15 17-22 49-23 86h94c-2-37-9-69-27-86-8 9-15 13-22 13s-14-4-22-13" fill="#a93549" />
+                <path d="M177 131c8 7 19 11 30 11 12 0 23-4 32-11" fill="none" stroke="#e1bd70" strokeWidth="4" />
+                <path d="M207 130v71M171 177l-9 13M233 177l10 12" stroke="#e1bd70" strokeWidth="2" opacity=".8" />
+                <path d="M183 77c-5 12-8 27-7 40-9 22-12 45-12 69-9-34-8-72 3-99 4-10 9-17 16-22" fill="#f1dfbd" opacity=".45" />
+                <circle cx="194" cy="113" r="3" fill="#e1bd70" />
+                <circle cx="219" cy="113" r="3" fill="#e1bd70" />
+              </g>
+            </g>
+            <path className="couple-heart" d="M159 93c-8-8-20 4 0 17 20-13 8-25 0-17z" fill="#e4bd70" />
+            <g className="couple-sparkles" fill="#f2d990">
+              <path d="M78 83l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" />
+              <path d="M249 65l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
+              <circle cx="91" cy="133" r="2" /><circle cx="235" cy="145" r="2" />
+            </g>
+          </svg>
+        </div>
         <div className="person-card groom"><div className="portrait portrait-groom"><img src="/groom-photo.webp" alt="Yuvrajsinh Damor" /><small>THE GROOM</small></div><h3>Yuvrajsinh Damor</h3><p><b>Mother</b> · Revaben Keshbhai Damor</p><p><b>Father</b> · Keshabhai Nathabhai Damor</p></div>
         <div className="weds-divider"><span>WEDS</span><b>∞</b></div>
         <div className="person-card bride"><div className="portrait portrait-bride"><img src="/bride-photo.webp" alt="Pallavi" /><small>THE BRIDE</small></div><h3>Pallavi</h3><p><b>Mother</b> · Geetaben Kanubhai Pagi</p><p><b>Father</b> · Kanubhai Pagi</p></div>
