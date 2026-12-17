@@ -160,7 +160,6 @@ function App() {
 
     <main className={`site ${opened ? 'site-visible' : ''}`}>
       <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label={musicOn ? 'Turn music off' : 'Turn music on'} aria-pressed={musicOn}>{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button>{musicError && <small className="music-error" role="status">{musicError}</small>}</header>
-      <audio ref={audioRef} src="/sahilmadan-wedding-invitation-421393.mp3" loop preload="none" />
       <section className="cover section" id="home">
         <PageDecorations theme="red" featured />
         <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
@@ -239,6 +238,8 @@ function App() {
       </section>
       <footer>MADE WITH LOVE <b>♥</b> YUVRAJSINH & PALLAVI · 2027</footer>
     </main>
+
+    <audio ref={audioRef} src="/sahilmadan-wedding-invitation-421393.mp3" loop preload="auto" />
 
     {isInviter && <aside className="inviter-panel"><div className="panel-heading"><span>PRIVATE INVITER TOOL</span><b>✦</b></div><label htmlFor="guest-name">CREATE PERSONALIZED GUEST LINK</label><input id="guest-name" value={guest === 'Dear Guest' ? '' : guest} onChange={e => setGuest(e.target.value || 'Dear Guest')} placeholder="Enter guest name" />
       <button onClick={copyInvite}>{copied ? '✓ LINK COPIED' : 'COPY PERSONALIZED INVITE LINK ↗'}</button><small>Only visible in inviter mode. Guest invitations show the guest name but never show this tool or the raw URL.</small>
