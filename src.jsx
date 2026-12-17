@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
@@ -71,9 +71,7 @@ function App() {
   const [guest, setGuest] = useState(initialGuest);
   const [opened, setOpened] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [musicOn, setMusicOn] = useState(false);
   const [days, setDays] = useState(0);
-  const audioRef = useRef(null);
   const guestName = cleanName(guest) || 'Dear Guest';
 
   useEffect(() => {
@@ -115,46 +113,6 @@ function App() {
     catch { window.prompt('Copy personalized invitation link', personalizedUrl); }
   };
 
-  // Play a single gentle, original wedding melody with no backing chords.
-  const toggleMusic = async () => {
-    const ctx = audioRef.current || new (window.AudioContext || window.webkitAudioContext)();
-    audioRef.current = ctx;
-    await ctx.resume();
-    if (!ctx._royalMelody) {
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-      oscillator.type = 'sine';
-      gain.gain.value = 0.0001;
-      oscillator.connect(gain);
-      gain.connect(ctx.destination);
-      oscillator.start();
-      ctx._royalMelody = { oscillator, gain, step: 0, timer: null };
-    }
-    const next = !musicOn;
-    const melody = ctx._royalMelody;
-    if (next) {
-      const melodyNotes = [392, 523.25, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440, 392, 440, 523.25, 392, 523.25];
-      const playNextNote = () => {
-        const now = ctx.currentTime;
-        const frequency = melodyNotes[melody.step];
-        melody.oscillator.frequency.setTargetAtTime(frequency, now, 0.08);
-        melody.gain.gain.cancelScheduledValues(now);
-        melody.gain.gain.setValueAtTime(Math.max(melody.gain.gain.value, 0.0001), now);
-        melody.gain.gain.exponentialRampToValueAtTime(0.08, now + 0.12);
-        melody.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-        melody.step = (melody.step + 1) % melodyNotes.length;
-      };
-      playNextNote();
-      melody.timer = setInterval(playNextNote, 680);
-    } else {
-      clearInterval(melody.timer);
-      melody.timer = null;
-      melody.gain.gain.cancelScheduledValues(ctx.currentTime);
-      melody.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2);
-    }
-    setMusicOn(next);
-  };
-
   return <>
     {!opened && <div className="gate-screen">
       <div className="gate-photo" />
@@ -168,13 +126,13 @@ function App() {
       </div>
       <div className="gate-topline">A ROYAL WEDDING INVITATION</div>
       <div className="gate-copy"><span className="om">ॐ श्री गणेशाय नमः</span><h1><span className="animated-couple-name">Yuvrajsinh</span><i>Weds</i><span className="animated-couple-name">Pallavi</span></h1><p>You are cordially invited, <b className="animated-guest-name bracketed-text">{guestName}</b></p><div className="gate-rule">✦ ❧ ✦</div>
-        <button className="open-gate" onClick={() => { setOpened(true); if (!musicOn) void toggleMusic(); }}> <span>OPEN INVITATION</span><b>✧</b></button>
+        <button className="open-gate" onClick={() => { setOpened(true); }}> <span>OPEN INVITATION</span><b>✧</b></button>
       </div>
       <div className="gate-foot">SISODIYA FAMILY · 01 — 04 MARCH 2027</div>
     </div>}
 
     <main className={`site ${opened ? 'site-visible' : ''}`}>
-      <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label="Toggle invitation music">{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button></header>
+      <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span></header>
       <section className="cover section" id="home">
         <PageDecorations theme="red" featured />
         <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
