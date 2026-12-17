@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
@@ -71,7 +71,10 @@ function App() {
   const [guest, setGuest] = useState(initialGuest);
   const [opened, setOpened] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
+  const [musicError, setMusicError] = useState('');
   const [days, setDays] = useState(0);
+  const audioRef = useRef(null);
   const guestName = cleanName(guest) || 'Dear Guest';
 
   useEffect(() => {
@@ -113,6 +116,25 @@ function App() {
     catch { window.prompt('Copy personalized invitation link', personalizedUrl); }
   };
 
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (musicOn) {
+      audio.pause();
+      setMusicOn(false);
+      setMusicError('');
+      return;
+    }
+
+    try {
+      await audio.play();
+      setMusicOn(true);
+      setMusicError('');
+    } catch {
+      setMusicError('Music could not be played. Please try again.');
+    }
+  };
+
   return <>
     {!opened && <div className="gate-screen">
       <div className="gate-photo" />
@@ -132,7 +154,8 @@ function App() {
     </div>}
 
     <main className={`site ${opened ? 'site-visible' : ''}`}>
-      <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span></header>
+      <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label={musicOn ? 'Turn music off' : 'Turn music on'} aria-pressed={musicOn}>{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button>{musicError && <small className="music-error" role="status">{musicError}</small>}</header>
+      <audio ref={audioRef} src="/sahilmadan-wedding-invitation-421393.mp3" loop preload="none" />
       <section className="cover section" id="home">
         <PageDecorations theme="red" featured />
         <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
