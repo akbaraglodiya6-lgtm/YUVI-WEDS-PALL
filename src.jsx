@@ -72,6 +72,7 @@ function App() {
   const [opened, setOpened] = useState(false);
   const [copied, setCopied] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
+  const [musicError, setMusicError] = useState('');
   const [days, setDays] = useState(0);
   const audioRef = useRef(null);
   const guestName = cleanName(guest) || 'Dear Guest';
@@ -115,47 +116,28 @@ function App() {
     catch { window.prompt('Copy personalized invitation link', personalizedUrl); }
   };
 
-  // Original soft ambient welcome music synthesized locally in the browser.
+  const startMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      await audio.play();
+      setMusicOn(true);
+      setMusicError('');
+    } catch {
+      setMusicError('Music could not be played. Please try again.');
+    }
+  };
+
   const toggleMusic = async () => {
-    const ctx = audioRef.current || new (window.AudioContext || window.webkitAudioContext)();
-    audioRef.current = ctx;
-    await ctx.resume();
-    if (!ctx._royalVoices) {
-      const master = ctx.createGain(); master.gain.value = 0.0001; master.connect(ctx.destination);
-      const voices = [261.63, 329.63, 392, 523.25].map((frequency, index) => {
-        const osc = ctx.createOscillator(), voiceGain = ctx.createGain();
-        osc.type = index === 3 ? 'triangle' : 'sine'; osc.frequency.value = frequency;
-        voiceGain.gain.value = index === 3 ? 0.12 : 0.22;
-        osc.connect(voiceGain); voiceGain.connect(master); osc.start(); return osc;
-      });
-      const melody = ctx.createOscillator(), melodyGain = ctx.createGain();
-      melody.type = 'sine'; melody.frequency.value = 523.25; melodyGain.gain.value = 0.0001;
-      melody.connect(melodyGain); melodyGain.connect(master); melody.start();
-      ctx._royalVoices = voices; ctx._royalMaster = master;
-      ctx._royalMelody = { oscillator: melody, gain: melodyGain, step: 0, timer: null };
-    }
-    const next = !musicOn;
-    ctx._royalMaster.gain.cancelScheduledValues(ctx.currentTime);
-    ctx._royalMaster.gain.setTargetAtTime(next ? 0.035 : 0.0001, ctx.currentTime, 0.6);
-    if (next) {
-      const melodyNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392];
-      const playNextNote = () => {
-        const melody = ctx._royalMelody;
-        const now = ctx.currentTime;
-        melody.oscillator.frequency.setTargetAtTime(melodyNotes[melody.step], now, 0.04);
-        melody.gain.gain.cancelScheduledValues(now);
-        melody.gain.gain.setValueAtTime(Math.max(melody.gain.gain.value, 0.0001), now);
-        melody.gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
-        melody.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
-        melody.step = (melody.step + 1) % melodyNotes.length;
-      };
-      playNextNote();
-      ctx._royalMelody.timer = setInterval(playNextNote, 520);
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (musicOn) {
+      audio.pause();
+      setMusicOn(false);
+      setMusicError('');
     } else {
-      clearInterval(ctx._royalMelody.timer);
-      ctx._royalMelody.timer = null;
+      await startMusic();
     }
-    setMusicOn(next);
   };
 
   return <>
@@ -171,13 +153,13 @@ function App() {
       </div>
       <div className="gate-topline">A ROYAL WEDDING INVITATION</div>
       <div className="gate-copy"><span className="om">ॐ श्री गणेशाय नमः</span><h1><span className="animated-couple-name">Yuvrajsinh</span><i>Weds</i><span className="animated-couple-name">Pallavi</span></h1><p>You are cordially invited, <b className="animated-guest-name bracketed-text">{guestName}</b></p><div className="gate-rule">✦ ❧ ✦</div>
-        <button className="open-gate" onClick={() => { setOpened(true); if (!musicOn) void toggleMusic(); }}> <span>OPEN INVITATION</span><b>✧</b></button>
+        <button className="open-gate" onClick={() => { setOpened(true); void startMusic(); }}> <span>OPEN INVITATION</span><b>✧</b></button>
       </div>
       <div className="gate-foot">SISODIYA FAMILY · 01 — 04 MARCH 2027</div>
     </div>}
 
     <main className={`site ${opened ? 'site-visible' : ''}`}>
-      <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label="Toggle invitation music">{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button></header>
+      <header className="topbar"><a className="brand" href="#home">Y <i>✦</i> P</a><span>THE WEDDING CELEBRATION</span><button className="music-toggle" onClick={toggleMusic} aria-label={musicOn ? 'Turn music off' : 'Turn music on'} aria-pressed={musicOn}>{musicOn ? '♫ MUSIC ON' : '♫ MUSIC OFF'}</button>{musicError && <small className="music-error" role="status">{musicError}</small>}</header>
       <section className="cover section" id="home">
         <PageDecorations theme="red" featured />
         <p className="sanskrit">ॐ श्री गणेशाय नमः</p><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
@@ -256,6 +238,8 @@ function App() {
       </section>
       <footer>MADE WITH LOVE <b>♥</b> YUVRAJSINH & PALLAVI · 2027</footer>
     </main>
+
+    <audio ref={audioRef} src="/sahilmadan-wedding-invitation-421393.mp3" loop preload="auto" />
 
     {isInviter && <aside className="inviter-panel"><div className="panel-heading"><span>PRIVATE INVITER TOOL</span><b>✦</b></div><label htmlFor="guest-name">CREATE PERSONALIZED GUEST LINK</label><input id="guest-name" value={guest === 'Dear Guest' ? '' : guest} onChange={e => setGuest(e.target.value || 'Dear Guest')} placeholder="Enter guest name" />
       <button onClick={copyInvite}>{copied ? '✓ LINK COPIED' : 'COPY PERSONALIZED INVITE LINK ↗'}</button><small>Only visible in inviter mode. Guest invitations show the guest name but never show this tool or the raw URL.</small>
